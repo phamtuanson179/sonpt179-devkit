@@ -1,4 +1,4 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -10,14 +10,16 @@ describe('CLI', () => {
     const result = run(...args);
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('Usage: spt');
+    expect(result.stderr).toBe('');
   });
   it.each(['--version', '-V'])('shows the package version for %s', (flag) => {
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as {
       version: string;
     };
-    expect(
-      execFileSync(process.execPath, [cli, flag], { encoding: 'utf8' }).trim(),
-    ).toBe(pkg.version);
+    const result = run(flag);
+    expect(result.status).toBe(0);
+    expect(result.stdout.trim()).toBe(pkg.version);
+    expect(result.stderr).toBe('');
   });
   it.each(['--unknown', 'init'])('rejects invalid input %s', (arg) => {
     const result = run(arg);
